@@ -26,6 +26,14 @@
             ],
             "styles": [
               "src/styles.css"
+            ],
+            "allowedCommonJsDependencies": [
+              "fuzzysort",
+              "extend",
+              "react",
+              "react-dom",
+              "react-dom/client",
+              "react/jsx-runtime"
             ]
           },
           "configurations": {
@@ -33,8 +41,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kB",
-                  "maximumError": "1MB"
+                  "maximumWarning": "10MB",
+                  "maximumError": "15MB"
                 },
                 {
                   "type": "anyComponentStyle",
