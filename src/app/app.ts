@@ -1,12 +1,31 @@
-import { Component, signal, ElementRef, OnInit, OnDestroy, ViewChild, AfterViewInit } from '@angular/core';
+import {
+  Component,
+  signal,
+  ElementRef,
+  OnInit,
+  OnDestroy,
+  ViewChild,
+  AfterViewInit,
+} from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { CKEditorModule, ChangeEvent } from '@ckeditor/ckeditor5-angular';
-import { ClassicEditor, Bold, Essentials, Italic, Paragraph, Undo, Plugin, ButtonView, Widget, toWidget } from 'ckeditor5';
+import {
+  ClassicEditor,
+  Bold,
+  Essentials,
+  Italic,
+  Paragraph,
+  Undo,
+  Plugin,
+  ButtonView,
+  Widget,
+  toWidget,
+} from 'ckeditor5';
 import * as React from 'react';
 import { createRoot, Root } from 'react-dom/client';
 // @ts-ignore
-import { CustomMathEditor } from 'anees-mathchem-editor';
+import { CustomMathEditor } from 'digi-mathchem-editor';
 
 // MathInlinePlugin for beautiful rendering of Math/Chem formulas in CKEditor
 export class MathInlinePlugin extends Plugin {
@@ -26,7 +45,7 @@ export class MathInlinePlugin extends Plugin {
       isInline: true,
       isObject: true,
       allowWhere: '$text',
-      allowAttributes: ['latex']
+      allowAttributes: ['latex'],
     });
 
     editor.model.schema.addChildCheck((context, childDefinition) => {
@@ -42,14 +61,14 @@ export class MathInlinePlugin extends Plugin {
       view: (modelElement, { writer }) => {
         const latex = (modelElement.getAttribute('latex') as string) || '';
         const widgetId = 'math-' + Math.random().toString(36).substr(2, 9);
-        ;(window as any).__ckMathWidgets = (window as any).__ckMathWidgets || new Map();
-        ;(window as any).__ckMathWidgets.set(widgetId, modelElement);
+        (window as any).__ckMathWidgets = (window as any).__ckMathWidgets || new Map();
+        (window as any).__ckMathWidgets.set(widgetId, modelElement);
 
         const container = writer.createContainerElement('span', {
           class: 'ck-math-widget ck-math-inline-word',
           contenteditable: 'false',
           'data-math-id': widgetId,
-          'data-latex': latex
+          'data-latex': latex,
         });
 
         const rawElement = writer.createRawElement(
@@ -57,7 +76,7 @@ export class MathInlinePlugin extends Plugin {
           {
             class: 'ck-math-widget-inner',
             style:
-              'display:inline-block;vertical-align:middle;margin:0 2px;cursor:pointer;width:auto;max-width:100%;pointer-events:none;'
+              'display:inline-block;vertical-align:middle;margin:0 2px;cursor:pointer;width:auto;max-width:100%;pointer-events:none;',
           },
           (domElement) => {
             const mf = document.createElement('math-field') as any;
@@ -86,7 +105,7 @@ export class MathInlinePlugin extends Plugin {
                 /\\placeholder(?:\[[^\]]*\])?\{((?:[^{}]*|\{[^{}]*\})*)\}/g,
                 (match: any, content: string) => {
                   return content.trim() === '' ? '\\quad ' : content;
-                }
+                },
               );
               let stripped = '';
               let si = 0;
@@ -134,7 +153,7 @@ export class MathInlinePlugin extends Plugin {
               const containerEl = domElement.parentElement;
               if (!containerEl) return;
               containerEl.addEventListener(
-                'mousedown',
+                'dblclick',
                 (e: MouseEvent) => {
                   if (e.button !== 0) return;
                   e.preventDefault();
@@ -145,31 +164,33 @@ export class MathInlinePlugin extends Plugin {
                   const clickedLatex = widgetEl.getAttribute('data-latex') || '';
                   const clickedModel = (window as any).__ckMathWidgets?.get(mathId);
                   const callbacks = editor.config.get('mathChemCallbacks') as any;
-                  
+
                   // determine mode
                   const mode = clickedLatex.includes('\\ce{') ? 'chem' : 'math';
                   if (callbacks) {
-                    if (mode === 'chem' && callbacks.openChemEditor) callbacks.openChemEditor(editor, clickedLatex, clickedModel);
-                    else if (callbacks.openMathEditor) callbacks.openMathEditor(editor, clickedLatex, clickedModel);
+                    if (mode === 'chem' && callbacks.openChemEditor)
+                      callbacks.openChemEditor(editor, clickedLatex, clickedModel);
+                    else if (callbacks.openMathEditor)
+                      callbacks.openMathEditor(editor, clickedLatex, clickedModel);
                   }
                 },
-                { capture: true }
+                { capture: true },
               );
             };
             bindContainer();
             requestAnimationFrame(bindContainer);
-          }
+          },
         );
         writer.insert(writer.createPositionAt(container, 0), rawElement);
         return toWidget(container, writer, { label: 'math formula' });
-      }
+      },
     });
 
-    // Mousedown listener on the document root
+    // Dblclick listener on the document root
     const viewDocument = editor.editing.view.document;
     this.listenTo(
       viewDocument,
-      'mousedown',
+      'dblclick',
       (evt, data: any) => {
         const widgetEl = (data.domTarget as Element).closest('.ck-math-widget');
         if (!widgetEl || data.domEvent.button !== 0) return;
@@ -181,11 +202,13 @@ export class MathInlinePlugin extends Plugin {
         const callbacks = editor.config.get('mathChemCallbacks') as any;
         const mode = clickedLatex.includes('\\ce{') ? 'chem' : 'math';
         if (callbacks) {
-          if (mode === 'chem' && callbacks.openChemEditor) callbacks.openChemEditor(editor, clickedLatex, clickedModel);
-          else if (callbacks.openMathEditor) callbacks.openMathEditor(editor, clickedLatex, clickedModel);
+          if (mode === 'chem' && callbacks.openChemEditor)
+            callbacks.openChemEditor(editor, clickedLatex, clickedModel);
+          else if (callbacks.openMathEditor)
+            callbacks.openMathEditor(editor, clickedLatex, clickedModel);
         }
       },
-      { priority: 'high' }
+      { priority: 'high' },
     );
 
     // Data Downcast (How it looks in the raw HTML saved output)
@@ -196,7 +219,7 @@ export class MathInlinePlugin extends Plugin {
         const span = writer.createContainerElement('span', {
           class: 'math-tex',
           'data-latex': latex,
-          style: 'display:inline;'
+          style: 'display:inline;',
         });
         let displayLatex = latex;
         if (displayLatex.includes('\\enclose') && /^\\ce\{[\s\S]*\}$/i.test(displayLatex.trim())) {
@@ -204,14 +227,14 @@ export class MathInlinePlugin extends Plugin {
         }
         writer.insert(writer.createPositionAt(span, 0), writer.createText(displayLatex));
         return span;
-      }
+      },
     });
 
     // Upcast (How it reads from raw HTML back into editor)
     editor.conversion.for('upcast').elementToElement({
       view: {
         name: 'span',
-        classes: 'math-tex'
+        classes: 'math-tex',
       },
       model: (viewElement, { writer }) => {
         const latex =
@@ -219,7 +242,7 @@ export class MathInlinePlugin extends Plugin {
           (viewElement.getChild(0) as any)?.data ||
           '';
         return writer.createElement('mathInline', { latex });
-      }
+      },
     });
   }
 }
@@ -264,15 +287,15 @@ import { MathjaxDirective } from './mathjax.directive';
   selector: 'app-root',
   imports: [RouterOutlet, FormsModule, CKEditorModule, MathjaxDirective],
   templateUrl: './app.html',
-  styleUrl: './app.css'
+  styleUrl: './app.css',
 })
 export class App implements AfterViewInit, OnDestroy {
   protected readonly title = signal('my-angular-app');
   public Editor = ClassicEditor;
-  
+
   @ViewChild('editorContainer', { static: false }) editorContainer!: ElementRef;
   private root!: Root;
-  
+
   // State for editor bridging
   private activeEditorInstance: any = null;
   private activeModelElement: any = null;
@@ -283,16 +306,19 @@ export class App implements AfterViewInit, OnDestroy {
     toolbar: ['undo', 'redo', '|', 'bold', 'italic', '|', 'mathEditor', 'chemEditor'],
     plugins: [Bold, Essentials, Italic, Paragraph, Undo, MathChemPlugin, MathInlinePlugin],
     mathChemCallbacks: {
-      openMathEditor: (editor: any, latex: string = '', modelElement: any = null) => this.openEditor('math', editor, latex, modelElement),
-      openChemEditor: (editor: any, latex: string = '', modelElement: any = null) => this.openEditor('chem', editor, latex, modelElement)
-    }
+      openMathEditor: (editor: any, latex: string = '', modelElement: any = null) =>
+        this.openEditor('math', editor, latex, modelElement),
+      openChemEditor: (editor: any, latex: string = '', modelElement: any = null) =>
+        this.openEditor('chem', editor, latex, modelElement),
+    },
   };
-  public inputText = '<p>Click the <span class="math-tex" data-latex="\\sum"></span> icon to add math!</p>';
+  public inputText =
+    '<p>Click the <span class="math-tex" data-latex="\\sum"></span> icon to add math!</p>';
 
   ngAfterViewInit() {
     if (this.editorContainer) {
       this.root = createRoot(this.editorContainer.nativeElement);
-      this.renderReactComponent(false, 'math'); 
+      this.renderReactComponent(false, 'math');
     }
   }
 
@@ -302,7 +328,12 @@ export class App implements AfterViewInit, OnDestroy {
     }
   }
 
-  private openEditor(mode: string, editorInstance: any, latex: string = '', modelElement: any = null) {
+  private openEditor(
+    mode: string,
+    editorInstance: any,
+    latex: string = '',
+    modelElement: any = null,
+  ) {
     this.activeEditorInstance = editorInstance;
     this.activeModelElement = modelElement;
     this.currentLatex = latex;
@@ -329,7 +360,8 @@ export class App implements AfterViewInit, OnDestroy {
                 writer.setAttribute('latex', latex, this.activeModelElement);
               } else {
                 // Insert new math widget at cursor
-                const insertPosition = this.activeEditorInstance.model.document.selection.getFirstPosition();
+                const insertPosition =
+                  this.activeEditorInstance.model.document.selection.getFirstPosition();
                 writer.insertElement('mathInline', { latex }, insertPosition);
               }
             });
@@ -338,8 +370,8 @@ export class App implements AfterViewInit, OnDestroy {
         },
         onClose: () => {
           this.closeEditor(mode);
-        }
-      })
+        },
+      }),
     );
   }
 }
